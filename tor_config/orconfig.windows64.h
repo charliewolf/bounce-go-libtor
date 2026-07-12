@@ -345,6 +345,9 @@
 /* Compile with Relay feature support */
 #define HAVE_MODULE_RELAY 1
 
+/* Compile with proof-of-work anti-DoS support (hs_pow.c is always compiled) */
+#define HAVE_MODULE_POW 1
+
 /* Define to 1 if you have the <nacl/crypto_scalarmult_curve25519.h> header
    file. */
 /* #undef HAVE_NACL_CRYPTO_SCALARMULT_CURVE25519_H */

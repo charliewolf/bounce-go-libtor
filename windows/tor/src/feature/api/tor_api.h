@@ -30,6 +30,15 @@
 #ifndef TOR_API_H
 #define TOR_API_H
 
+#ifdef _WIN32
+/* The _WIN32 branch below declares tor_control_socket_t as a winsock SOCKET and
+ * uses INVALID_SOCKET. When this header is pulled in directly (e.g. from cgo via
+ * libtor.go, which only includes <stdlib.h> beforehand) those types are not yet
+ * defined, so include winsock2.h here. Including it before any windows.h also
+ * keeps the winsock2-before-windows.h ordering that winsock requires. */
+#include <winsock2.h>
+#endif
+
 typedef struct tor_main_configuration_t tor_main_configuration_t;
 
 /**
@@ -50,9 +59,6 @@ int tor_main_configuration_set_command_line(tor_main_configuration_t *cfg,
                                             int argc, char *argv[]);
 
 #ifdef _WIN32
-#define WIN32_LEAN_AND_MEAN 1
-#include <winsock2.h>
-#undef WIN32_LEAN_AND_MEAN
 typedef SOCKET tor_control_socket_t;
 #define INVALID_TOR_CONTROL_SOCKET INVALID_SOCKET
 #else

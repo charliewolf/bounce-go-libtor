@@ -47,10 +47,8 @@
 #endif
 
 #ifdef _WIN32
-#define WIN32_LEAN_AND_MEAN 1
 #include <winsock2.h>
 #include <ws2tcpip.h>
-#undef WIN32_LEAN_AND_MEAN
 #endif
 
 #ifdef EVENT__HAVE_SYS_SOCKET_H
@@ -196,6 +194,8 @@ bufferevent_readcb(evutil_socket_t fd, short event, void *arg)
 		int err = evutil_socket_geterror(fd);
 		if (EVUTIL_ERR_RW_RETRIABLE(err))
 			goto reschedule;
+		/* NOTE: sometimes on FreeBSD 9.2 the connect() does not returns an
+		 * error, and instead, first readv() will */
 		if (EVUTIL_ERR_CONNECT_REFUSED(err)) {
 			bufev_p->connection_refused = 1;
 			goto done;
@@ -411,11 +411,14 @@ bufferevent_socket_connect(struct bufferevent *bev,
 			bufev_p->connecting = 1;
 			result = 0;
 			goto done;
-		} else
+		} else {
 #endif
 		r = evutil_socket_connect_(&fd, sa, socklen);
 		if (r < 0)
 			goto freesock;
+#ifdef _WIN32
+		}
+#endif
 	}
 #ifdef _WIN32
 	/* ConnectEx() isn't always around, even when IOCP is enabled.
@@ -433,11 +436,16 @@ bufferevent_socket_connect(struct bufferevent *bev,
 			result = 0;
 			goto done;
 		}
-	} else {
+	} else if (r == 1) {
 		/* The connect succeeded already. How very BSD of it. */
 		result = 0;
 		bufev_p->connecting = 1;
 		bufferevent_trigger_nolock_(bev, EV_WRITE, BEV_OPT_DEFER_CALLBACKS);
+	} else {
+		/* The connect failed already (only ECONNREFUSED case). How very BSD of it. */
+		result = 0;
+		bufferevent_run_eventcb_(bev, BEV_EVENT_ERROR, BEV_OPT_DEFER_CALLBACKS);
+		bufferevent_disable(bev, EV_WRITE|EV_READ);
 	}
 
 	goto done;

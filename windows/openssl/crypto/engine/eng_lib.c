@@ -1,5 +1,5 @@
 /*
- * Copyright 2001-2020 The OpenSSL Project Authors. All Rights Reserved.
+ * Copyright 2001-2021 The OpenSSL Project Authors. All Rights Reserved.
  *
  * Licensed under the OpenSSL license (the "License").  You may not use
  * this file except in compliance with the License.  You can obtain a copy
@@ -7,9 +7,7 @@
  * https://www.openssl.org/source/license.html
  */
 
-#define WIN32_LEAN_AND_MEAN 1
 #include "e_os.h"
-#undef WIN32_LEAN_AND_MEAN
 #include "eng_local.h"
 #include <openssl/rand.h>
 #include "internal/refcount.h"
